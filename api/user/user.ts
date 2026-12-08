@@ -1,20 +1,19 @@
 import { api } from '..';
 import { AuthResponse } from './types';
 
-export const login = (email: string, password: string) =>
-	api.post<AuthResponse>(
-		'auth/local',
-		{
-			identifier: email,
-			password
-		}
-	);
+export const login = (email: string, password: string, recaptchaToken?: string) =>
+	api.post<AuthResponse>('auth/local', {
+		identifier: email,
+		password,
+		recaptchaToken
+	});
 
-export const register = (email: string, password: string) =>
+export const register = (email: string, password: string, recaptchaToken?: string) =>
 	api.post<AuthResponse>('auth/local/register', {
 		username: email,
 		email,
-		password
+		password,
+		recaptchaToken
 	});
 
 export const forgotPassword = (email: string) =>
