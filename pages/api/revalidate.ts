@@ -35,17 +35,20 @@ const PAGES = [
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
 	// Header is preferred (kept out of access logs); the query parameter is
 	// still accepted until every backend instance sends the header.
+	// TODO: drop `req.query.revalidateToken` once shop-strapi#430 is deployed.
 	const token = req.headers['x-revalidate-token'] ?? req.query.revalidateToken;
 	if (!isValidToken(token)) {
 		return res.status(401).json({ message: 'Invalid token' });
 	}
+	const { pagePath } = req.query;
+	if (typeof pagePath !== 'string' || !/^(\*|\/\S*)$/.test(pagePath)) {
+		return res.status(400).json({ message: 'pagePath must be "*" or start with "/"' });
+	}
 	try {
-		if (typeof req.query.pagePath === 'string' && /^(\*|\/\S*)$/.test(req.query.pagePath)) {
-			if (req.query.pagePath === '*') {
-				await Promise.all(PAGES.map((page) => res.revalidate(page)));
-			} else {
-				await res.revalidate(req.query.pagePath);
-			}
+		if (pagePath === '*') {
+			await Promise.all(PAGES.map((page) => res.revalidate(page)));
+		} else {
+			await res.revalidate(pagePath);
 		}
 		return res.json({ revalidated: true });
 	} catch (err) {
