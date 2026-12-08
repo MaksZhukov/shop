@@ -13,7 +13,8 @@ const nextConfig = {
 	},
 	publicRuntimeConfig: {
 		backendUrl: process.env.BACKEND_URL,
-		emailFEErrors: process.env.EMAIL_FE_ERRORS
+		emailFEErrors: process.env.EMAIL_FE_ERRORS,
+		recaptchaSiteKey: process.env.RECAPTCHA_SITE_KEY
 	},
 	images: {
 		remotePatterns: JSON.parse(process.env.REMOTE_PATTERNS),
