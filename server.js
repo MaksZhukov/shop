@@ -33,11 +33,14 @@ app.prepare().then(() => {
 		}
 	}).listen(port, (err) => {
 		const backendLocalUrls = JSON.parse(process.env.BACKEND_LOCAL_URLS);
-		axios.post(backendLocalUrls[0] + '/api/email', {
-			to: 'maks_zhukov_97@mail.ru',
-			subject: 'Start Nextjs FE Successful',
-			text: `NODE_APP_INSTANCE: ${process.env.NODE_APP_INSTANCE}`
-		});
+		// The backend sends this to the shop mailbox (public callers can't pick
+		// a recipient). A failed notification must not crash the server.
+		axios
+			.post(backendLocalUrls[0] + '/api/email', {
+				subject: 'Start Nextjs FE Successful',
+				text: `NODE_APP_INSTANCE: ${process.env.NODE_APP_INSTANCE}`
+			})
+			.catch(() => console.error('Start notification email failed'));
 
 		if (err) throw err;
 		console.log(`> Ready on http://${hostname}:${port}`);

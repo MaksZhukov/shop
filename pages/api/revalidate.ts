@@ -1,4 +1,16 @@
+import { timingSafeEqual } from 'crypto';
 import { NextApiRequest, NextApiResponse } from 'next';
+
+const REVALIDATE_TOKEN = process.env.REVALIDATE_TOKEN;
+
+const isValidToken = (token: unknown) => {
+	if (!REVALIDATE_TOKEN || typeof token !== 'string') {
+		return false;
+	}
+	const expected = Buffer.from(REVALIDATE_TOKEN);
+	const actual = Buffer.from(token);
+	return expected.length === actual.length && timingSafeEqual(expected, actual);
+};
 
 const PAGES = [
 	'/404',
@@ -21,11 +33,14 @@ const PAGES = [
 ];
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-	if (req.query.revalidateToken !== process.env.REVALIDATE_TOKEN) {
+	// Header is preferred (kept out of access logs); the query parameter is
+	// still accepted until every backend instance sends the header.
+	const token = req.headers['x-revalidate-token'] ?? req.query.revalidateToken;
+	if (!isValidToken(token)) {
 		return res.status(401).json({ message: 'Invalid token' });
 	}
 	try {
-		if (typeof req.query.pagePath === 'string') {
+		if (typeof req.query.pagePath === 'string' && /^(\*|\/\S*)$/.test(req.query.pagePath)) {
 			if (req.query.pagePath === '*') {
 				await Promise.all(PAGES.map((page) => res.revalidate(page)));
 			} else {

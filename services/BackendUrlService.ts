@@ -1,8 +1,13 @@
 import getConfig from 'next/config';
 
-const { publicRuntimeConfig } = getConfig();
+const { serverRuntimeConfig, publicRuntimeConfig } = getConfig();
 
-export const getRandomBackendLocalUrl = () => {
-	const backendUrls = publicRuntimeConfig.backendLocalUrls;
+// Internal backend URLs only exist on the server (serverRuntimeConfig is empty
+// in the browser); client-side calls fall back to the public backend URL.
+export const getRandomBackendLocalUrl = (): string => {
+	const backendUrls: string[] | undefined = serverRuntimeConfig?.backendLocalUrls;
+	if (!backendUrls?.length) {
+		return publicRuntimeConfig.backendUrl;
+	}
 	return backendUrls[Math.floor(Math.random() * backendUrls.length)];
 };
