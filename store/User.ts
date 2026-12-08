@@ -36,8 +36,8 @@ export default class UserStore implements User {
 	setJWT(jwt: string) {
 		this.jwt = jwt;
 	}
-	async login(email: string, password: string) {
-		const { data } = await login(email, password);
+	async login(email: string, password: string, recaptchaToken?: string) {
+		const { data } = await login(email, password, recaptchaToken);
 		runInAction(() => {
 			this.jwt = data.jwt;
 			this.id = data.user.id;
