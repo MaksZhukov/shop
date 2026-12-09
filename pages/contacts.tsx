@@ -9,10 +9,11 @@ import Image from 'components/Image';
 import ReactMarkdown from 'components/ReactMarkdown';
 import Typography from 'components/Typography';
 import { useSnackbar } from 'notistack';
-import { ChangeEventHandler, FormEvent, useState } from 'react';
+import { ChangeEventHandler, FormEvent, useEffect, useState } from 'react';
 import ReactInputMask from 'react-input-mask';
 import { useThrottle } from 'rooks';
 import { getPageProps } from 'services/PagePropsService';
+import RecaptchaService from 'services/RecaptchaService';
 
 interface Props {
 	page: PageContacts;
@@ -28,6 +29,10 @@ const Contacts = ({ page, socials }: Props) => {
 
 	const { enqueueSnackbar } = useSnackbar();
 
+	useEffect(() => {
+		RecaptchaService.preload();
+	}, []);
+
 	const handleChangeName: ChangeEventHandler<HTMLInputElement> = (e) => {
 		setName(e.target.name);
 	};
@@ -42,7 +47,8 @@ const Contacts = ({ page, socials }: Props) => {
 		try {
 			await send(
 				'Вопрос',
-				`<b>Телефон</b>: ${phone} <br /><b>Имя</b>: ${name} <br /><b>Сообщение</b>: ${message} <br />`
+				`<b>Телефон</b>: ${phone} <br /><b>Имя</b>: ${name} <br /><b>Сообщение</b>: ${message} <br />`,
+				'contact'
 			);
 			enqueueSnackbar('Ваш вопрос успешно отправлен', {
 				variant: 'success'
@@ -52,9 +58,12 @@ const Contacts = ({ page, socials }: Props) => {
 			setMessage('');
 			setPhone('');
 		} catch (err) {
-			enqueueSnackbar('Произошла какая-то ошибка при отправке, обратитесь в поддержку', {
-				variant: 'error'
-			});
+			enqueueSnackbar(
+				RecaptchaService.isRecaptchaError(err)
+					? 'Не удалось пройти проверку reCAPTCHA. Обновите страницу и попробуйте снова'
+					: 'Произошла какая-то ошибка при отправке, обратитесь в поддержку',
+				{ variant: 'error' }
+			);
 		}
 	}, 300);
 	return (
