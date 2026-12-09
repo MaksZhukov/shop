@@ -6,8 +6,8 @@ export const EMAIL_API = Symbol('EmailApi');
 
 @injectable()
 export class EmailApi {
-	send(subject: string, html: string, to?: string) {
-		return api.post('/email', { to, subject, html });
+	send(subject: string, html: string, recaptchaToken?: string, to?: string) {
+		return api.post('/email', { to, subject, html, recaptchaToken });
 	}
 }
 
