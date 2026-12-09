@@ -4,8 +4,11 @@ import axiosRetry from 'axios-retry';
 import { getRandomBackendLocalUrl } from 'shared/services/BackendUrlService';
 import { backendUrl } from 'shared/services/EnvService';
 
+// Dev browser calls /api/remote; src/proxy.ts drops Origin before the remote API.
+const devBrowserProxy = typeof window !== 'undefined' && process.env.NODE_ENV === 'development';
+
 export const api = axios.create({
-	baseURL: backendUrl + '/api',
+	baseURL: devBrowserProxy ? '/api/remote' : backendUrl + '/api',
 	withCredentials: true // required for browser to store Set-Cookie from API
 });
 
