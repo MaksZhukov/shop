@@ -24,7 +24,6 @@ export const useAuthRegisterForm = ({
 }: UseAuthRegisterFormProps) => {
 	const [step, setStep] = useState<AuthStep>('email');
 	const [password, setPassword] = useState('');
-	const [loginAttempts, setLoginAttempts] = useState(0);
 	const login = useLogin();
 	const { userService } = useDI();
 	const { enqueueSnackbar } = useSnackbar();
@@ -35,31 +34,52 @@ export const useAuthRegisterForm = ({
 		setStep('password');
 	};
 
+	// Strapi rejects register and local login without a reCAPTCHA token, and each token can be
+	// verified only once, so every request asks for a fresh one.
+	const getRecaptchaToken = async (action: string) => (executeRecaptcha ? executeRecaptcha(action) : undefined);
+
+	const isRecaptchaError = (err: unknown) =>
+		axios.isAxiosError(err) && err.response?.data?.error?.message === 'reCAPTCHA failed';
+
+	// An existing email fails registration: Strapi reports it as 400 "already taken" (500 on the
+	// current server, where the error class doesn't map to a 400). Either way, log the user in instead.
+	const isEmailTaken = (err: unknown) =>
+		axios.isAxiosError(err) &&
+		(err.response?.status === 500 ||
+			(err.response?.status === 400 && /already taken/i.test(err.response?.data?.error?.message ?? '')));
+
+	const showRecaptchaError = () =>
+		enqueueSnackbar('Не удалось пройти проверку reCAPTCHA. Обновите страницу и попробуйте снова', {
+			variant: 'error'
+		});
+
 	const handlePasswordSubmit = async (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		onChangeIsLoading(true);
 		try {
-			await userService.register(email, password);
+			await userService.register(email, password, await getRecaptchaToken('register'));
 			enqueueSnackbar('Вы успешно зарегистрировались', { variant: 'success' });
 			setEmail('');
 			setPassword('');
 			setStep('email');
 		} catch (err) {
-			if (axios.isAxiosError(err) && err.status === 500) {
-				let recaptchaToken: string | undefined =
-					loginAttempts < 3 ? undefined : await executeRecaptcha?.('submit_form');
+			if (isRecaptchaError(err)) {
+				showRecaptchaError();
+			} else if (isEmailTaken(err)) {
 				try {
-					await login(email, password, recaptchaToken);
+					await login(email, password, await getRecaptchaToken('login'));
 					if (onLoginSuccess) {
 						await onLoginSuccess();
 					}
 					onChangeModalOpened(false);
 					enqueueSnackbar('Вы успешно вошли в систему', { variant: 'success' });
-					setLoginAttempts(0);
-				} catch (err) {
-					enqueueSnackbar('Неверные данные', { variant: 'error' });
+				} catch (loginErr) {
+					if (isRecaptchaError(loginErr)) {
+						showRecaptchaError();
+					} else {
+						enqueueSnackbar('Неверные данные', { variant: 'error' });
+					}
 				}
-				setLoginAttempts(loginAttempts + 1);
 			}
 		} finally {
 			onChangeIsLoading(false);
