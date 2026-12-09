@@ -17,12 +17,13 @@ import Image from 'components/Image';
 import ReactMarkdown from 'components/ReactMarkdown';
 import Typography from 'components/Typography';
 import { useSnackbar } from 'notistack';
-import { ChangeEvent, FormEvent, useRef, useState } from 'react';
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
 import InputMask from 'react-input-mask';
 import Slider from 'react-slick';
 import reactStringReplace from 'react-string-replace';
 import { useThrottle } from 'rooks';
 import { getPageProps } from 'services/PagePropsService';
+import RecaptchaService from 'services/RecaptchaService';
 import { YEARS } from '../constants';
 import styles from './buyback-cars.module.scss';
 
@@ -54,6 +55,11 @@ const BuybackCars = ({ page, cars = [], brands }: Props) => {
 	const noOptionsText = isLoading ? <CircularProgress size={20} /> : <>Совпадений нет</>;
 
 	const { enqueueSnackbar } = useSnackbar();
+
+	useEffect(() => {
+		RecaptchaService.preload();
+	}, []);
+
 	const handleChangeAutocomplete =
 		(setValue: (value: any) => void, addFunc?: () => void) =>
 		(
@@ -101,7 +107,8 @@ const BuybackCars = ({ page, cars = [], brands }: Props) => {
 		try {
 			await send(
 				'Запрос на выкуп авто',
-				`<b>Телефон</b>: ${phone} <br /><b>Марка</b>: ${brand?.label} <br /><b>Модель</b>: ${model?.label} <br /><b>Год</b>: ${year} <br />`
+				`<b>Телефон</b>: ${phone} <br /><b>Марка</b>: ${brand?.label} <br /><b>Модель</b>: ${model?.label} <br /><b>Год</b>: ${year} <br />`,
+				'buyback'
 			);
 			enqueueSnackbar('Ваша заявка успешно отправлена', {
 				variant: 'success'
@@ -111,9 +118,12 @@ const BuybackCars = ({ page, cars = [], brands }: Props) => {
 			setYear(null);
 			setPhone('');
 		} catch (err) {
-			enqueueSnackbar('Произошла какая-то ошибка при отправке, обратитесь в поддержку', {
-				variant: 'error'
-			});
+			enqueueSnackbar(
+				RecaptchaService.isRecaptchaError(err)
+					? 'Не удалось пройти проверку reCAPTCHA. Обновите страницу и попробуйте снова'
+					: 'Произошла какая-то ошибка при отправке, обратитесь в поддержку',
+				{ variant: 'error' }
+			);
 		}
 		if (isTablet) {
 			setIsModalOpened(false);
