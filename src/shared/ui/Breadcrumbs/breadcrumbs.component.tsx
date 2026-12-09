@@ -18,7 +18,7 @@ export const Breadcrumbs: FC<Props> = ({ breadcrumbs }) => {
 
 	return (
         <Container>
-            <MUIBreadcrumbs separator={renderSeparator} sx={{ marginY: '1em' }} aria-label='breadcrumb'>
+            <MUIBreadcrumbs separator={renderSeparator} sx={{ marginTop: '1.5em', marginBottom: '1em' }} aria-label='breadcrumb'>
 				{breadcrumbs.map((crumb: BreadcrumbItem, idx: number) =>
 					idx === breadcrumbs.length - 1 ? (
 						<Typography
