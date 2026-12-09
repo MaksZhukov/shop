@@ -1,8 +1,9 @@
-export { favoriteApi } from './favoriteApi';
-export type { Favorite } from './model/favoriteModel';
+export type { FavoriteApi } from './favorite.api';
+export { LocalFavoriteApi } from './localFavorite.api';
+export { RemoteFavoriteApi } from './remoteFavorite.api';
+export type { Favorite } from './model/favorite.model';
 export { FAVORITES_MAX_ITEMS } from './favoriteConstants';
-export { FavoriteLocalStorage, favoriteLocalStorage } from './favoriteLocalStorage';
-export type { StorageFavorite, FavoritesStorage } from './model/favoriteLocalStorageModel';
-export { FavoriteStore } from './favoriteStore';
-export { FavoriteStoreContext } from './favoriteContext';
-export { useFavoriteStore } from './useFavoriteStore';
+export type { StorageFavorite, FavoritesStorage } from './model/favoriteLocalStorage.model';
+export { FavoriteStore } from './favorite.store';
+export { FAVORITE_PRODUCTS } from './ports/favoriteProducts.port';
+export type { FavoriteProducts } from './ports/favoriteProducts.port';

@@ -1,11 +1,12 @@
-import { userApi, useUserStore } from 'entities/user';
+import { UserService, type UserStore } from 'entities/user';
+import { useDI } from './user.di';
 
-export const logout = async (userStore: ReturnType<typeof useUserStore>) => {
+export const logout = async (userStore: UserStore, userService: UserService) => {
 	userStore.clearUser();
-	await userApi.logout();
+	await userService.logout();
 };
 
 export const useLogout = () => {
-	const userStore = useUserStore();
-	return () => logout(userStore);
+	const { userStore, userService } = useDI();
+	return () => logout(userStore, userService);
 };

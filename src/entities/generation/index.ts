@@ -1,9 +1,11 @@
-export { generationApi } from './generationApi';
+export { GENERATION_API, GenerationApi } from './generation.api';
+export { GenerationService } from './generation.service';
+export type { GenerationReader } from './ports/generation.port';
 export type {
 	Generation,
 	GenerationWithModelAndBrand,
 	GenerationWithSparePartsCount,
 	GenerationWithCabinsCount,
 	GenerationWithWheelsCount
-} from './model/generationModel';
+} from './model/generation.model';
 export { withGeneration } from './generationUtils';

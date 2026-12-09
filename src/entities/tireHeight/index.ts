@@ -1,2 +1,4 @@
-export { tireHeightApi } from './tireHeightApi';
-export type { TireHeight } from './model/tireHeightModel';
+export { TIRE_HEIGHT_API, TireHeightApi } from './tireHeight.api';
+export { TireHeightService } from './tireHeight.service';
+export type { TireHeightReader } from './ports/tireHeight.port';
+export type { TireHeight } from './model/tireHeight.model';

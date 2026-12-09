@@ -1,7 +1,4 @@
-export { useLoadFavorites } from './useLoadFavorites';
-export { loadFavorites } from './useLoadFavorites';
-export { FavoriteButton } from './FavoriteButton';
-export { useToggleFavorite } from './useToggleFavorite';
-export { useRemoveFavorite } from './useRemoveFavorite';
-export { useClearFavorites } from './useClearFavorites';
-export { clearFavorites } from './useClearFavorites';
+export { FavoritesContext, FavoritesInjector } from './favorites.context';
+export { useDI } from './favorites.di';
+export { FavoriteListService } from './favoriteList.service';
+export { FavoriteButton } from './favoriteButton.component';

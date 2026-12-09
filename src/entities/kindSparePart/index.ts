@@ -1,3 +1,5 @@
-export { kindSparePartApi } from './kindSparePartApi';
-export type { KindSparePart, KindSparePartWithSparePartsCount, KindSparePartType } from './model/kindSparePartModel';
+export { KIND_SPARE_PART_API, KindSparePartApi } from './kindSparePart.api';
+export { KindSparePartService } from './kindSparePart.service';
+export type { KindSparePartReader } from './ports/kindSparePart.port';
+export type { KindSparePart, KindSparePartWithSparePartsCount, KindSparePartType } from './model/kindSparePart.model';
 export { withKindSparePart } from './kindSparePartUtils';

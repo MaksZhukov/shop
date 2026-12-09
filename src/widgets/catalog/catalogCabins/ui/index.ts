@@ -1,1 +1,0 @@
-export { CatalogCabins } from './CatalogCabins';

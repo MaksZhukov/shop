@@ -2,27 +2,29 @@ import { Box, Typography } from '@mui/material';
 import { Loader, MobileQuestionsSection } from 'shared/ui';
 import { NextPage } from 'next';
 import { getPageProps } from 'shared/utils/pagePropsUtils';
-import { ViewedProducts } from 'widgets/viewedProducts';
-import { observer } from 'mobx-react';
+import { ViewedProducts, ViewedProductsInjector } from 'features/viewedProducts';
+import { FavoriteButton } from 'features/favorites';
+import { CartButton } from 'features/cart';
+import { reatomComponent } from '@reatom/react';
 import { useState, useEffect } from 'react';
-import { EmptyCart, CartList } from 'widgets/cart';
+import { EmptyCart, CartList, CartListService } from 'features/cart';
 import { OrderSummary } from 'features/orderRegistration';
-import { useRemoveCartMany } from 'features/cart/useRemoveCartMany';
-import { useRemoveCart } from 'features/cart/useRemoveCart';
 import router from 'next/router';
-import type { Cart } from 'entities/cart';
-import { useUserStore } from 'entities/user';
-import { useCartStore } from 'entities/cart';
+import { CartStore, type Cart } from 'entities/cart';
+import { SparePartService } from 'entities/sparePart';
+import { UserStore } from 'entities/user';
+import { createModuleInjector } from 'shared/di';
 
 interface Props {}
 
-const Cart: NextPage<Props> = observer(() => {
-	const userStore = useUserStore();
-	const cartStore = useCartStore();
-	const removeCartMany = useRemoveCartMany();
-	const removeCart = useRemoveCart();
+export const inject = createModuleInjector([UserStore, CartStore, CartListService, SparePartService]);
+
+const CartContent = reatomComponent(() => {
+	const userStore = inject(UserStore);
+	const cartStore = inject(CartStore);
+	const cartListService = inject(CartListService);
 	const shoppingCartItems = cartStore.items;
-	const isLoading = cartStore.isLoading || !userStore.isInitialRequestDone;
+	const isLoading = !cartListService.load.ready() || !userStore.isInitialRequestDone;
 	const [selectedItems, setSelectedItems] = useState<number[]>([]);
 
 	const allSelected =
@@ -42,13 +44,13 @@ const Cart: NextPage<Props> = observer(() => {
 
 	const handleDeleteSelected = async () => {
 		if (selectedItems.length > 0) {
-			await removeCartMany(selectedItems);
+			await cartListService.removeMany(selectedItems);
 			setSelectedItems([]);
 		}
 	};
 
 	const handleRemoveItem = async (item: (typeof shoppingCartItems)[0]) => {
-		await removeCart(item);
+		await cartListService.remove(item);
 	};
 
 	const selectedCartItems = shoppingCartItems.filter((item) => !item.product.sold && selectedItems.includes(item.id));
@@ -102,6 +104,7 @@ const Cart: NextPage<Props> = observer(() => {
 						onDeleteSelected={handleDeleteSelected}
 						onRemoveItem={handleRemoveItem}
 						onClickBuy={handleClickBuy}
+						renderFavorite={(product) => <FavoriteButton product={product} />}
 					/>
 					<OrderSummary
 						selectedItemsCount={selectedCartItems.length}
@@ -121,13 +124,28 @@ const Cart: NextPage<Props> = observer(() => {
                 pb: { xs: 0, md: 2 }
             }}>
             {renderCartContent()}
-            <ViewedProducts />
+            <ViewedProducts
+				renderHeaderActions={(product) => <FavoriteButton product={product} />}
+				renderBottomActions={(product) => (
+					<CartButton product={product} sx={{ display: { xs: 'none', md: 'block' }, width: '100%' }} />
+				)}
+			/>
             <MobileQuestionsSection />
         </Box>
     );
 });
 
-export default Cart;
+const CartPage = () => {
+	const sparePartService = inject(SparePartService);
+
+	return (
+		<ViewedProductsInjector value={{ sparePartService }}>
+			<CartContent />
+		</ViewedProductsInjector>
+	);
+};
+
+export default CartPage;
 
 export const getStaticProps = getPageProps(undefined, async () => ({
 	props: {

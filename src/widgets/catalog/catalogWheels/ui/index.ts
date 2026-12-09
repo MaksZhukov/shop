@@ -1,1 +1,0 @@
-export { CatalogWheels } from './CatalogWheels';

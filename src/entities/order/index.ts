@@ -1,4 +1,6 @@
-export { orderApi } from './orderApi';
+export { ORDER_API, OrderApi } from './order.api';
+export { OrderService } from './order.service';
+export type { OrderReader } from './ports/order.port';
 export type {
 	Order,
 	OrderCheckout,
@@ -6,4 +8,4 @@ export type {
 	UserType,
 	DeliveryMethod,
 	PaymentMethod
-} from './model/orderModel';
+} from './model/order.model';

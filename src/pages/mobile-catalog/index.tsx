@@ -1,10 +1,11 @@
+import { createRequestContainer } from 'app/di/app.container';
 import { getPageProps } from 'shared/utils/pagePropsUtils';
 import { Banners } from 'shared/ui/Banners';
 import { Box, Typography } from '@mui/material';
-import { Benefits } from 'widgets/benefits';
-import { sparePartApi } from 'entities/sparePart';
-import { kindSparePartApi } from 'entities/kindSparePart';
-import type { KindSparePartWithSparePartsCount } from 'entities/kindSparePart';
+import { Benefits, BenefitsInjector } from 'features/benefits';
+import { SparePartService } from 'entities/sparePart';
+import { KindSparePartService, type KindSparePartWithSparePartsCount } from 'entities/kindSparePart';
+import { createModuleInjector } from 'shared/di';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRightIcon } from 'shared/icons/ChevronRightIcon';
 import { useState } from 'react';
@@ -13,15 +14,19 @@ interface Props {
 	sparePartsTotal: number;
 }
 
+export const inject = createModuleInjector([KindSparePartService, SparePartService]);
+
 export default function MobileCatalog({ sparePartsTotal }: Props) {
+	const sparePartService = inject(SparePartService);
 	const [selectedCategory, setSelectedCategory] = useState<KindSparePartWithSparePartsCount | null>(null);
+	const kindSparePartService = inject(KindSparePartService);
 
 	const { data: kindSpareParts } = useQuery({
 		queryKey: ['catalogCategories', selectedCategory?.id],
 		enabled: true,
 		placeholderData: (prev) => prev,
 		queryFn: () =>
-			kindSparePartApi.fetchKindSpareParts<KindSparePartWithSparePartsCount>({
+			kindSparePartService.fetchKindSpareParts<KindSparePartWithSparePartsCount>({
 				pagination: { limit: 15, start: selectedCategory ? Math.floor(Math.random() * 100) : 0 },
 				populate: { spareParts: { count: true } }
 			})
@@ -40,7 +45,9 @@ export default function MobileCatalog({ sparePartsTotal }: Props) {
                 py: 2,
                 pl: 2
             }}>
-            <Benefits view='carousel' />
+            <BenefitsInjector value={{ sparePartService }}>
+                <Benefits view='carousel' />
+            </BenefitsInjector>
             <Box
                 sx={{
                     mt: 2,
@@ -98,7 +105,7 @@ export const getServerSideProps = getPageProps(undefined, async (context, device
 		};
 	}
 
-	const { data } = await sparePartApi.fetchSpareParts({
+	const { data } = await createRequestContainer().get(SparePartService).fetchSpareParts({
 		pagination: { limit: 0 },
 		filters: {
 			sold: false

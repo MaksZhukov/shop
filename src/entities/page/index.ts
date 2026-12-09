@@ -1,4 +1,6 @@
-export { pageApi } from './pageApi';
+export { PAGE_API, PageApi } from './page.api';
+export { PageService } from './page.service';
+export type { PageReader } from './ports/page.port';
 export type {
 	DefaultPage,
 	PageMain,
@@ -14,4 +16,4 @@ export type {
 	PageProductCabin,
 	PageProductWheel,
 	PageProductSparePart
-} from './model/pageModel';
+} from './model/page.model';

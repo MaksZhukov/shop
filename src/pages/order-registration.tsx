@@ -1,41 +1,46 @@
-import { Loader } from 'shared/ui';
-import { NextPage } from 'next';
-import { getPageProps } from 'shared/utils/pagePropsUtils';
-import { observer } from 'mobx-react';
-import { useOrderRegistration } from 'features/orderRegistration';
-import { OrderRegistration } from 'widgets/orderRegistration';
-import { useRouter } from 'next/router';
-import Script from 'next/script';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { CartListService } from 'features/cart';
+import { MobileContactsModal } from 'features/mobileContacts';
+import {
+	OrderRegistrationEntry,
+	OrderRegistrationInjector,
+	OrderRegistrationService,
+	OrderRegistrationStore
+} from 'features/orderRegistration';
+import { createModuleInjector } from 'shared/di';
+import { WorkTimetable } from 'shared/ui';
+import { getPageProps } from 'shared/utils/pagePropsUtils';
 
-interface Props {}
+export const inject = createModuleInjector([OrderRegistrationStore, OrderRegistrationService, CartListService]);
 
-const OrderRegistrationPage: NextPage<Props> = observer(() => {
-	const { isLoading, checkoutItems, isOrdered, setIsOrdered } = useOrderRegistration();
-	const router = useRouter();
+const OrderRegistrationPage = () => {
+	const orderRegistrationStore = inject(OrderRegistrationStore);
+	const orderRegistrationService = inject(OrderRegistrationService);
+	const cartListService = inject(CartListService);
+	const queryClient = useQueryClient();
 
-	if (!isOrdered && checkoutItems.length === 0 && router.isReady) {
-		router.push('/cart');
-		return null;
-	}
-
-	if (isLoading) {
-		return <Loader />;
-	}
+	// Ordered products are sold now, so the cart drops them and cached product lists refetch.
+	const onOrderPlaced = async (cartItemIds: number[]) => {
+		await cartListService.removeMany(cartItemIds);
+		await queryClient.invalidateQueries();
+	};
 
 	return (
-		<>
-			<OrderRegistration isOrdered={isOrdered} onChangeIsOrdered={setIsOrdered} />
-			<Script
-				async
-				id='bepaid'
-				strategy='afterInteractive'
-				src='https://js.bepaid.by/widget/be_gateway.js'
-			></Script>
-		</>
+		<OrderRegistrationInjector
+			value={{
+				orderRegistrationStore,
+				orderRegistrationService,
+				onOrderPlaced,
+				cartLoad: cartListService.load,
+				renderMobileContacts: (isOpened, onClose) => (
+					<MobileContactsModal isOpened={isOpened} onClose={onClose} workTimetable={<WorkTimetable />} />
+				)
+			}}
+		>
+			<OrderRegistrationEntry />
+		</OrderRegistrationInjector>
 	);
-});
+};
 
 export default OrderRegistrationPage;
 

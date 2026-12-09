@@ -1,2 +1,4 @@
-export { tireDiameterApi } from './tireDiameterApi';
-export type { TireDiameter } from './model/tireDiameterModel';
+export { TIRE_DIAMETER_API, TireDiameterApi } from './tireDiameter.api';
+export { TireDiameterService } from './tireDiameter.service';
+export type { TireDiameterReader } from './ports/tireDiameter.port';
+export type { TireDiameter } from './model/tireDiameter.model';

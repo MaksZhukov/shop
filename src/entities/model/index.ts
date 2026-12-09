@@ -1,4 +1,6 @@
-export { modelApi } from './modelApi';
+export { MODEL_API, ModelApi } from './model.api';
+export { ModelService } from './model.service';
+export type { ModelReader } from './ports/model.port';
 export type {
 	Model,
 	ModelSparePartsCount,
@@ -6,4 +8,4 @@ export type {
 	ModelCabinsCount,
 	ModelCabinsCountWithGenerationsCabinsCount,
 	ModelWheelsCountWithGenerationsWheelsCount
-} from './model/types';
+} from './model/model.model';

@@ -1,1 +1,0 @@
-export { CatalogTires } from './CatalogTires';

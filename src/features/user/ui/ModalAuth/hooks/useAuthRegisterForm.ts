@@ -1,8 +1,8 @@
 import axios from 'axios';
 import { useSnackbar } from 'notistack';
 import { FormEvent, useState } from 'react';
-import { userApi } from 'entities/user';
-import { useLogin } from 'features/user/useLogin';
+import { useLogin } from '../../../useLogin';
+import { useDI } from '../../../user.di';
 import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 
 type AuthStep = 'email' | 'password';
@@ -25,6 +25,7 @@ export const useAuthRegisterForm = ({
 	const [step, setStep] = useState<AuthStep>('email');
 	const [password, setPassword] = useState('');
 	const login = useLogin();
+	const { userService } = useDI();
 	const { enqueueSnackbar } = useSnackbar();
 	const { executeRecaptcha } = useGoogleReCaptcha();
 
@@ -56,7 +57,7 @@ export const useAuthRegisterForm = ({
 		e.preventDefault();
 		onChangeIsLoading(true);
 		try {
-			await userApi.register(email, password, await getRecaptchaToken('register'));
+			await userService.register(email, password, await getRecaptchaToken('register'));
 			enqueueSnackbar('Вы успешно зарегистрировались', { variant: 'success' });
 			setEmail('');
 			setPassword('');

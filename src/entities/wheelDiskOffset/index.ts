@@ -1,2 +1,4 @@
-export { wheelDiskOffsetApi } from './wheelDiskOffsetApi';
-export type { WheelDiskOffset } from './model/wheelDiskOffsetModel';
+export { WHEEL_DISK_OFFSET_API, WheelDiskOffsetApi } from './wheelDiskOffset.api';
+export { WheelDiskOffsetService } from './wheelDiskOffset.service';
+export type { WheelDiskOffsetReader } from './ports/wheelDiskOffset.port';
+export type { WheelDiskOffset } from './model/wheelDiskOffset.model';

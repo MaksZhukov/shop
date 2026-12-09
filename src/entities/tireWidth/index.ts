@@ -1,2 +1,4 @@
-export { tireWidthApi } from './tireWidthApi';
-export type { TireWidth } from './model/tireWidthModel';
+export { TIRE_WIDTH_API, TireWidthApi } from './tireWidth.api';
+export { TireWidthService } from './tireWidth.service';
+export type { TireWidthReader } from './ports/tireWidth.port';
+export type { TireWidth } from './model/tireWidth.model';

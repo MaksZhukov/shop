@@ -1,2 +1,4 @@
-export { engineVolumeApi } from './engineVolumeApi';
-export type { EngineVolume } from './model/engineVolumeModel';
+export { ENGINE_VOLUME_API, EngineVolumeApi } from './engineVolume.api';
+export { EngineVolumeService } from './engineVolume.service';
+export type { EngineVolumeReader } from './ports/engineVolume.port';
+export type { EngineVolume } from './model/engineVolume.model';

@@ -4,25 +4,34 @@ import { HeadSEO } from 'app';
 import type { AppProps } from 'next/app';
 import { useRouter } from 'next/router';
 import { ErrorInfo, useMemo } from 'react';
+import { reatomComponent } from '@reatom/react';
+import { HeaderWrapper } from 'features/header';
+import { Footer } from 'features/footer';
+import { AuthModalRoot } from 'features/user';
+import { CartListService } from 'features/cart';
+import { FavoriteListService } from 'features/favorites';
+import { createModuleInjector } from 'shared/di';
 import { ErrorBoundary } from 'react-error-boundary';
 import { Layout } from 'shared/ui';
 import { RouteShield } from 'features/routeShield';
 import { DehydratedState, HydrationBoundary } from '@tanstack/react-query';
+import { AppDiProvider, FeatureProviders } from 'app/providers';
 import { QueryProvider } from 'app/providers/QueryProvider';
 import { ThemeProvider } from 'app/providers/ThemeProvider';
-import { StoreProvider } from 'app/providers/StoreProvider';
 import { SnackbarProvider } from 'app/providers/SnackbarProvider';
 import { ApiProvider } from 'app/providers/ApiProvider';
 import { useInitialAuthLoad } from 'app/hooks/useInitialAuthLoad';
-import { Header } from 'widgets/header';
-import { Footer } from 'widgets/footer';
 import { ScrollUp } from 'features/scrollUp';
 import { RecaptchaProvider } from 'app/providers/RecaptchaProvider';
 import './app.scss';
 
-function AppContent({ Component, pageProps }: AppProps) {
+const injectApp = createModuleInjector([CartListService, FavoriteListService]);
+
+const AppContent = reatomComponent(({ Component, pageProps }: AppProps) => {
 	const router = useRouter();
 	useInitialAuthLoad();
+	const cartListService = injectApp(CartListService);
+	const favoriteListService = injectApp(FavoriteListService);
 
 	const seoImage = useMemo(() => {
 		const findImage = (obj: any): any => {
@@ -66,7 +75,7 @@ function AppContent({ Component, pageProps }: AppProps) {
 				keywords={pageProps.page?.seo?.keywords}
 				image={seoImage}
 			></HeadSEO>
-			<Header />
+			<HeaderWrapper />
 			<RouteShield>
 				<ErrorBoundary fallback={<></>} onError={handleRenderError}>
 					<Breadcrumbs breadcrumbs={pageProps.breadcrumbs || []}></Breadcrumbs>
@@ -76,26 +85,33 @@ function AppContent({ Component, pageProps }: AppProps) {
 				</ErrorBoundary>
 			</RouteShield>
 			<Footer />
+			<AuthModalRoot
+				onLoginSuccess={async () => {
+					await Promise.all([cartListService.load(), favoriteListService.load()]);
+				}}
+			/>
 			<ScrollUp />
 		</Layout>
 	);
-}
+});
 
 const App = (props: AppProps<{ dehydratedState: DehydratedState }>) => (
 	<ThemeProvider>
-		<QueryProvider>
-			<RecaptchaProvider>
-				<HydrationBoundary state={props.pageProps?.dehydratedState}>
-					<StoreProvider>
-						<ApiProvider>
-							<SnackbarProvider>
-								<AppContent {...props} />
-							</SnackbarProvider>
-						</ApiProvider>
-					</StoreProvider>
-				</HydrationBoundary>
-			</RecaptchaProvider>
-		</QueryProvider>
+		<AppDiProvider>
+			<FeatureProviders>
+				<QueryProvider>
+					<RecaptchaProvider>
+						<HydrationBoundary state={props.pageProps?.dehydratedState}>
+							<ApiProvider>
+								<SnackbarProvider>
+									<AppContent {...props} />
+								</SnackbarProvider>
+							</ApiProvider>
+						</HydrationBoundary>
+					</RecaptchaProvider>
+				</QueryProvider>
+			</FeatureProviders>
+		</AppDiProvider>
 	</ThemeProvider>
 );
 
