@@ -1,3 +1,4 @@
+import axios from 'axios';
 import getConfig from 'next/config';
 
 declare global {
@@ -56,6 +57,10 @@ class RecaptchaService {
 		}
 		await new Promise<void>((resolve) => grecaptcha.ready(resolve));
 		return grecaptcha.execute(siteKey, { action });
+	}
+
+	static isRecaptchaError(err: unknown): boolean {
+		return axios.isAxiosError(err) && err.response?.data?.error?.message === 'reCAPTCHA failed';
 	}
 }
 
