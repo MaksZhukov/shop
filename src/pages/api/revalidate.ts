@@ -1,4 +1,16 @@
+import { timingSafeEqual } from 'crypto';
 import { NextApiRequest, NextApiResponse } from 'next';
+
+const REVALIDATE_TOKEN = process.env.REVALIDATE_TOKEN;
+
+const isValidToken = (token: unknown) => {
+	if (!REVALIDATE_TOKEN || typeof token !== 'string') {
+		return false;
+	}
+	const expected = Buffer.from(REVALIDATE_TOKEN);
+	const actual = Buffer.from(token);
+	return expected.length === actual.length && timingSafeEqual(expected, actual);
+};
 
 const PAGES = [
 	'/',
@@ -22,16 +34,20 @@ const PAGES = [
 ];
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-	if (req.query.revalidateToken !== process.env.REVALIDATE_TOKEN) {
+	const headerValue = req.headers['x-revalidate-token'];
+	const token = Array.isArray(headerValue) ? headerValue[0] : headerValue;
+	if (!isValidToken(token)) {
 		return res.status(401).json({ message: 'Invalid token' });
 	}
+	const { pagePath } = req.query;
+	if (typeof pagePath !== 'string' || !/^(\*|\/\S*)$/.test(pagePath)) {
+		return res.status(400).json({ message: 'pagePath must be "*" or start with "/"' });
+	}
 	try {
-		if (typeof req.query.pagePath === 'string') {
-			if (req.query.pagePath === '*') {
-				await Promise.all(PAGES.map((page) => res.revalidate(page)));
-			} else {
-				await res.revalidate(req.query.pagePath);
-			}
+		if (pagePath === '*') {
+			await Promise.all(PAGES.map((page) => res.revalidate(page)));
+		} else {
+			await res.revalidate(pagePath);
 		}
 		return res.json({ revalidated: true });
 	} catch (err) {

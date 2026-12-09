@@ -8,6 +8,7 @@ import { BlockImages } from 'shared/ui';
 import { Image } from 'shared/ui';
 import { ReactMarkdown } from 'shared/ui';
 import { Typography } from 'shared/ui';
+import { useGoogleReCaptcha } from 'react-google-recaptcha-v3';
 import { useSnackbar } from 'notistack';
 import { ChangeEventHandler, FormEvent, useState } from 'react';
 import { useThrottle } from 'rooks';
@@ -28,6 +29,7 @@ const Contacts = ({ page }: Props) => {
 	const isMobile = useMediaQuery((theme: any) => theme.breakpoints.down('sm'));
 
 	const { enqueueSnackbar } = useSnackbar();
+	const { executeRecaptcha } = useGoogleReCaptcha();
 
 	const handleChangeName: ChangeEventHandler<HTMLInputElement> = (e) => {
 		setName(e.target.name);
@@ -41,9 +43,11 @@ const Contacts = ({ page }: Props) => {
 	const [throttledSubmit] = useThrottle(async (e: FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 		try {
+			const recaptchaToken = executeRecaptcha ? await executeRecaptcha('contact') : undefined;
 			await emailService.send(
 				'Вопрос',
-				`<b>Телефон</b>: ${phone} <br /><b>Имя</b>: ${name} <br /><b>Сообщение</b>: ${message} <br />`
+				`<b>Телефон</b>: ${phone} <br /><b>Имя</b>: ${name} <br /><b>Сообщение</b>: ${message} <br />`,
+				recaptchaToken
 			);
 			enqueueSnackbar('Ваш вопрос успешно отправлен', {
 				variant: 'success'
@@ -52,10 +56,21 @@ const Contacts = ({ page }: Props) => {
 			setPhone('');
 			setMessage('');
 			setPhone('');
-		} catch (err) {
-			enqueueSnackbar('Произошла какая-то ошибка при отправке, обратитесь в поддержку', {
-				variant: 'error'
-			});
+		} catch (err: unknown) {
+			const recaptchaFailed =
+				typeof err === 'object' &&
+				err !== null &&
+				'response' in err &&
+				typeof (err as { response?: { data?: { error?: { details?: { error?: string } } } } }).response?.data?.error
+					?.details?.error === 'string' &&
+				(err as { response: { data: { error: { details: { error: string } } } } }).response.data.error.details
+					.error === 'browser-error';
+			enqueueSnackbar(
+				recaptchaFailed
+					? 'Не удалось проверить reCAPTCHA. Обновите страницу и попробуйте снова.'
+					: 'Произошла какая-то ошибка при отправке, обратитесь в поддержку',
+				{ variant: 'error' }
+			);
 		}
 	}, 300);
 	return (
