@@ -1,7 +1,6 @@
 const { createServer } = require('http');
 const { parse } = require('url');
 const next = require('next');
-const axios = require('axios');
 
 const dev = process.env.NODE_ENV !== 'production';
 const hostname = 'localhost';
@@ -32,13 +31,6 @@ app.prepare().then(() => {
 			res.end('internal server error');
 		}
 	}).listen(port, (err) => {
-		const backendLocalUrls = JSON.parse(process.env.BACKEND_LOCAL_URLS);
-		axios.post(backendLocalUrls[0] + '/api/email', {
-			to: 'maks_zhukov_97@mail.ru',
-			subject: 'Start Nextjs FE Successful',
-			text: `NODE_APP_INSTANCE: ${process.env.NODE_APP_INSTANCE}`
-		});
-
 		if (err) throw err;
 		console.log(`> Ready on http://${hostname}:${port}`);
 	});
