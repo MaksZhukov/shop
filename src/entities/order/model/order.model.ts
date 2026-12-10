@@ -41,4 +41,6 @@ export type OrderCheckoutParams = {
 	companyName?: string;
 	userType: UserType;
 	tin?: string;
+	/** Strapi rejects a checkout without a valid reCAPTCHA v3 token. */
+	recaptchaToken?: string;
 };

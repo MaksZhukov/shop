@@ -27,7 +27,11 @@ const isBlank = (value: string | null | undefined) => !value?.trim();
 
 @injectable()
 export class OrderRegistrationService {
-	readonly checkout = action(async () => {
+	/**
+	 * `getRecaptchaToken` is called only when an order is actually sent: Strapi verifies each
+	 * token once, and a token expires two minutes after it is issued.
+	 */
+	readonly checkout = action(async (getRecaptchaToken?: () => Promise<string | undefined>) => {
 		const formError = this.validateForm(this.store.formData());
 		if (formError) {
 			this.snackbarService.error(formError);
@@ -42,6 +46,7 @@ export class OrderRegistrationService {
 			return;
 		}
 
+		const recaptchaToken = await wrap(getRecaptchaToken ? getRecaptchaToken() : Promise.resolve(undefined));
 		const {
 			data: { data }
 		} = await wrap(
@@ -56,7 +61,8 @@ export class OrderRegistrationService {
 				comment: formData.comment,
 				companyName: formData.companyName,
 				tin: formData.tin,
-				userType: formData.userType
+				userType: formData.userType,
+				recaptchaToken
 			})
 		);
 		this.store.orderCheckout.set(data);
