@@ -15,8 +15,8 @@ const CANCEL_ORDER_URL = `${backendUrl}/api/orders-v1/cancel`;
 
 const CHECKOUT_OPTIONAL_KEYS: (keyof Pick<
 	OrderCheckoutParams,
-	'userName' | 'address' | 'comment' | 'companyName' | 'tin'
->)[] = ['userName', 'address', 'comment', 'companyName', 'tin'];
+	'userName' | 'address' | 'comment' | 'companyName' | 'tin' | 'recaptchaToken'
+>)[] = ['userName', 'address', 'comment', 'companyName', 'tin', 'recaptchaToken'];
 
 function buildCheckoutFormData(params: OrderCheckoutParams): FormData {
 	const formData = new FormData();
