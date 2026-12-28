@@ -14,6 +14,7 @@ export const mainPageQueryFns = {
 				sort: 'name',
 				filters: {
 					spareParts: {
+						sold: false,
 						id: {
 							$notNull: true
 						}
