@@ -26,7 +26,9 @@ export const ProductTabs = ({ product }: Props) => {
 		setActiveTab(newValue);
 	};
 
-	const descriptions = getProductDescriptionItems(product);
+	const descriptions = getProductDescriptionItems(product).filter(
+		(item) => item.value !== undefined && item.value !== null && item.value !== ''
+	);
 	const visibleDescriptions = descriptions.slice(0, isMoreFilters ? descriptions.length : VISIBLE_DESCRIPTION_LIMIT);
 
 	const renderTabContent = () => {
