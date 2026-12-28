@@ -6,7 +6,7 @@ import { ViewedProducts, ViewedProductsInjector } from 'features/viewedProducts'
 import { FavoriteButton } from 'features/favorites';
 import { CartButton } from 'features/cart';
 import { reatomComponent } from '@reatom/react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { EmptyCart, CartList, CartListService } from 'features/cart';
 import { OrderSummary } from 'features/orderRegistration';
 import router from 'next/router';
@@ -26,6 +26,7 @@ const CartContent = reatomComponent(() => {
 	const shoppingCartItems = cartStore.items;
 	const isLoading = !cartListService.load.ready() || !userStore.isInitialRequestDone;
 	const [selectedItems, setSelectedItems] = useState<number[]>([]);
+	const hasInitializedSelection = useRef(false);
 
 	const allSelected =
 		shoppingCartItems.length > 0 && shoppingCartItems.every((item) => selectedItems.includes(item.id));
@@ -60,6 +61,11 @@ const CartContent = reatomComponent(() => {
 	);
 
 	useEffect(() => {
+		if (!hasInitializedSelection.current && shoppingCartItems.length > 0) {
+			setSelectedItems(shoppingCartItems.filter((item) => !item.product.sold).map((item) => item.id));
+			hasInitializedSelection.current = true;
+			return;
+		}
 		setSelectedItems((prev) => prev.filter((id) => shoppingCartItems.some((item) => item.id === id)));
 	}, [shoppingCartItems]);
 
