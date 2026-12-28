@@ -59,7 +59,8 @@ const Product: FC<Props> = ({
                 ml: { xs: -2, md: 0 },
                 pl: { xs: 1, md: 0 },
                 pr: { xs: 1, md: 0 },
-                width: { xs: 'calc(100% + 2em)', md: '100%' }
+                width: { xs: 'calc(100% + 2em)', md: '100%' },
+                pb: { xs: '88px', md: 0 }
             }}>
             <Box
                 sx={{
