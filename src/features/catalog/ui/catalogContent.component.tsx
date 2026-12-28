@@ -43,12 +43,13 @@ export const CatalogContent: React.FC<CatalogContentProps> = ({
 		}
 	};
 
-	const getPageHref = (page: number) => {
+	const getPageHref = (nextPage: number) => {
+		const safePage = Math.min(Math.max(nextPage, 1), Math.max(pageCount, 1));
 		const basePath = router.asPath.split('?')[0];
 		const { slug, ...restQuery } = router.query;
 		const query: Record<string, string> = { ...restQuery } as Record<string, string>;
-		if (page !== 1) {
-			query.page = page.toString();
+		if (safePage !== 1) {
+			query.page = safePage.toString();
 		} else {
 			delete query.page;
 		}
@@ -138,7 +139,7 @@ export const CatalogContent: React.FC<CatalogContentProps> = ({
 						justifyContent: 'center'
 					}}
 					renderItem={(params) =>
-						params.page === null ? (
+						params.page === null || params.disabled || params.page < 1 ? (
 							<PaginationItem {...params} onClick={handleScrollToTop}>
 								{params.page}
 							</PaginationItem>
