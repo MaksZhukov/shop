@@ -4,7 +4,7 @@ import { BenefitCard } from './benefitCard.component';
 
 interface BenefitsGridProps {
 	benefitsData: BenefitItem[];
-	sparePartsTotal: number;
+	sparePartsTotal?: number;
 }
 
 export const BenefitsGrid: React.FC<BenefitsGridProps> = ({ benefitsData, sparePartsTotal }) => {

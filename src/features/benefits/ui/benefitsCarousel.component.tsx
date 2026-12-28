@@ -5,7 +5,7 @@ import { Box } from '@mui/material';
 
 interface BenefitsCarouselProps {
 	benefitsData: BenefitItem[];
-	sparePartsTotal: number;
+	sparePartsTotal?: number;
 }
 
 export const BenefitsCarousel: React.FC<BenefitsCarouselProps> = ({ benefitsData, sparePartsTotal }) => {
