@@ -4,6 +4,7 @@ import { Banners } from 'shared/ui/Banners';
 import { Box, Typography } from '@mui/material';
 import { Benefits, BenefitsInjector } from 'features/benefits';
 import { SparePartService } from 'entities/sparePart';
+import { PageService, type PageMain } from 'entities/page';
 import { KindSparePartService, type KindSparePartWithSparePartsCount } from 'entities/kindSparePart';
 import { createModuleInjector } from 'shared/di';
 import { useQuery } from '@tanstack/react-query';
@@ -12,11 +13,13 @@ import { useState } from 'react';
 
 interface Props {
 	sparePartsTotal: number;
+	banner?: PageMain['banner'];
+	bannerMobile?: PageMain['bannerMobile'];
 }
 
 export const inject = createModuleInjector([KindSparePartService, SparePartService]);
 
-export default function MobileCatalog({ sparePartsTotal }: Props) {
+export default function MobileCatalog({ sparePartsTotal, banner, bannerMobile }: Props) {
 	const sparePartService = inject(SparePartService);
 	const [selectedCategory, setSelectedCategory] = useState<KindSparePartWithSparePartsCount | null>(null);
 	const kindSparePartService = inject(KindSparePartService);
@@ -89,7 +92,7 @@ export default function MobileCatalog({ sparePartsTotal }: Props) {
 						</Box>
 					))}
 				</Box>
-				<Banners images={[]} />
+				<Banners banner={banner} bannerMobile={bannerMobile} />
 			</Box>
         </Box>
     );
@@ -105,18 +108,24 @@ export const getServerSideProps = getPageProps(undefined, async (context, device
 		};
 	}
 
-	const { data } = await createRequestContainer().get(SparePartService).fetchSpareParts({
-		pagination: { limit: 0 },
-		filters: {
-			sold: false
-		}
-	});
+	const container = createRequestContainer();
+	const [{ data }, page] = await Promise.all([
+		container.get(SparePartService).fetchSpareParts({
+			pagination: { limit: 0 },
+			filters: {
+				sold: false
+			}
+		}),
+		container.get(PageService).fetchPage<PageMain>('main', { populate: ['banner', 'bannerMobile'] })()
+	]);
 
 	const sparePartsTotal = data.meta?.pagination?.total ?? 0;
 
 	return {
 		props: {
-			sparePartsTotal
+			sparePartsTotal,
+			...(page.data.data.banner ? { banner: page.data.data.banner } : {}),
+			...(page.data.data.bannerMobile ? { bannerMobile: page.data.data.bannerMobile } : {})
 		}
 	};
 });
