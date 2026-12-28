@@ -1,8 +1,14 @@
 import { Box } from '@mui/material';
+import type { PageMain } from 'entities/page';
 import { SearchForm } from './searchForm.component';
 import { Banners } from 'shared/ui/Banners';
 
-export const MainSection: React.FC = () => {
+interface MainSectionProps {
+	banner?: PageMain['banner'];
+	bannerMobile?: PageMain['bannerMobile'];
+}
+
+export const MainSection: React.FC<MainSectionProps> = ({ banner, bannerMobile }) => {
 	return (
         <Box
             sx={{
@@ -13,7 +19,7 @@ export const MainSection: React.FC = () => {
                 gap: 2
             }}>
             <SearchForm />
-            <Banners images={[]} />
+            <Banners banner={banner} bannerMobile={bannerMobile} />
         </Box>
     );
 };

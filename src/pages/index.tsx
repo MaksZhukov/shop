@@ -1,5 +1,5 @@
 import { Box } from '@mui/material';
-import { PageService } from 'entities/page';
+import { PageService, type PageMain } from 'entities/page';
 import type { NextPage } from 'next';
 import { getPageProps } from 'shared/utils/pagePropsUtils';
 import { Benefits, BenefitsInjector } from 'features/benefits';
@@ -39,7 +39,11 @@ export const inject = createModuleInjector([
 	SparePartService
 ]);
 
-const Main: NextPage = () => {
+interface Props {
+	page: PageMain;
+}
+
+const Main: NextPage<Props> = ({ page }) => {
 	const articleService = inject(ArticleService);
 	const brandService = inject(BrandService);
 	const carOnPartsService = inject(CarOnPartsService);
@@ -64,7 +68,7 @@ const Main: NextPage = () => {
 		>
 			<BenefitsInjector value={{ sparePartService }}>
 				<Box sx={{ my: 4 }}>
-					<MainSection />
+					<MainSection banner={page.banner} bannerMobile={page.bannerMobile} />
 					<Benefits view='grid' />
 					<NewArrivals
 						renderHeaderActions={(product) => <FavoriteButton product={product} />}
@@ -88,7 +92,7 @@ export default Main;
 export const getStaticProps = getPageProps(undefined, async () => {
 	const container = createRequestContainer();
 	const pageService = container.get(PageService);
-	const page = (await pageService.fetchPage('main', { populate: ['seo'] })()).data.data;
+	const page = (await pageService.fetchPage('main', { populate: ['seo', 'banner', 'bannerMobile'] })()).data.data;
 	const queryClient = new QueryClient();
 	await prefetchMainPage(
 		queryClient,
