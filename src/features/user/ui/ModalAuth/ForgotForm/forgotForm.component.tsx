@@ -1,8 +1,9 @@
-import { Box, Button, Link, OutlinedInput } from '@mui/material';
-import { ChangeEvent } from 'react';
+import { Box, Button, FormHelperText, Link, OutlinedInput } from '@mui/material';
+import { ChangeEvent, FormEvent, useState } from 'react';
 import type { ModalAuthFormProps } from '../types';
 import { AuthFormHeader } from '../shared';
 import { useForgotForm } from '../hooks';
+import { getEmailValidationError } from '../lib/emailValidation';
 
 const submitButtonSx = {
 	marginBottom: 1.5,
@@ -19,11 +20,23 @@ export const ForgotForm = ({
 	onChangeModalOpened
 }: ModalAuthFormProps) => {
 	const { handleSubmit } = useForgotForm({ onChangeIsLoading, email, setEmail, onChangeModalOpened });
+	const [emailError, setEmailError] = useState<string | null>(null);
+
+	const handleEmailSubmit = (event: FormEvent<HTMLFormElement>) => {
+		const error = getEmailValidationError(email);
+		if (error) {
+			event.preventDefault();
+			setEmailError(error);
+			return;
+		}
+		setEmailError(null);
+		void handleSubmit(event);
+	};
 
 	return (
         <Box>
             <AuthFormHeader title='Ссылка для сброса пароля будет отправлена на указанную почту' />
-            <form onSubmit={handleSubmit}>
+            <form noValidate onSubmit={handleEmailSubmit}>
 				<OutlinedInput
 					fullWidth
 					disabled={isLoading}
@@ -31,12 +44,21 @@ export const ForgotForm = ({
 					type='email'
 					autoComplete='email'
 					size='medium'
-					sx={{ marginBottom: 1.5 }}
-					onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+					sx={{ marginBottom: emailError ? 0.5 : 1.5 }}
+					onChange={(e: ChangeEvent<HTMLInputElement>) => {
+						setEmail(e.target.value);
+						if (emailError) {
+							setEmailError(null);
+						}
+					}}
 					value={email}
-					required
 					placeholder='Электронная почта'
 				/>
+				{emailError && (
+					<FormHelperText error sx={{ mb: 1.5 }}>
+						{emailError}
+					</FormHelperText>
+				)}
 				<Button disabled={isLoading} variant='contained' type='submit' fullWidth sx={submitButtonSx}>
 					Сбросить пароль
 				</Button>

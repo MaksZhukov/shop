@@ -1,10 +1,11 @@
-import { Box, Button, Link, OutlinedInput, Typography } from '@mui/material';
-import { ChangeEvent } from 'react';
+import { Box, Button, FormHelperText, Link, OutlinedInput, Typography } from '@mui/material';
+import { ChangeEvent, FormEvent, useState } from 'react';
 import type { ModalAuthFormProps } from '../types';
 import { AuthFormHeader, PasswordInput } from '../shared';
 import { GoogleIcon } from 'shared/icons';
 import { backendUrl } from 'shared/services/EnvService';
 import { useAuthRegisterForm } from '../hooks';
+import { getEmailValidationError } from '../lib/emailValidation';
 
 interface AuthRegisterFormProps extends ModalAuthFormProps {
 	onChangeModalOpened: (value: boolean) => void;
@@ -27,23 +28,55 @@ export const AuthRegisterForm = ({
 		onChangeModalOpened,
 		onLoginSuccess
 	});
+	const [emailError, setEmailError] = useState<string | null>(null);
+	const [passwordError, setPasswordError] = useState<string | null>(null);
+
+	const handleEmailSubmit = (event: FormEvent<HTMLFormElement>) => {
+		const error = getEmailValidationError(email);
+		if (error) {
+			event.preventDefault();
+			setEmailError(error);
+			return;
+		}
+		setEmailError(null);
+		handleEmailStepSubmit(event);
+	};
+
+	const handlePasswordFormSubmit = (event: FormEvent<HTMLFormElement>) => {
+		if (!password) {
+			event.preventDefault();
+			setPasswordError('Введите пароль');
+			return;
+		}
+		setPasswordError(null);
+		handlePasswordSubmit(event);
+	};
 
 	if (step === 'password') {
 		return (
             <>
                 <AuthFormHeader title='Введите пароль' />
-                <form onSubmit={handlePasswordSubmit}>
+                <form noValidate onSubmit={handlePasswordFormSubmit}>
 					<PasswordInput
 						fullWidth
 						disabled={isLoading}
 						name='password'
 						size='medium'
-						sx={{ marginBottom: 1.5 }}
-						onChange={(e: ChangeEvent<HTMLInputElement>) => setPassword(e.target.value)}
+						sx={{ marginBottom: passwordError ? 0.5 : 1.5 }}
+						onChange={(e: ChangeEvent<HTMLInputElement>) => {
+							setPassword(e.target.value);
+							if (passwordError) {
+								setPasswordError(null);
+							}
+						}}
 						value={password}
-						required
 						placeholder='Введите пароль'
 					/>
+					{passwordError && (
+						<FormHelperText error sx={{ mb: 1.5 }}>
+							{passwordError}
+						</FormHelperText>
+					)}
 					<Button disabled={isLoading} variant='contained' type='submit' fullWidth>
 						Продолжить
 					</Button>
@@ -84,7 +117,7 @@ export const AuthRegisterForm = ({
                 }}>
 				или
 			</Typography>
-            <form onSubmit={handleEmailStepSubmit}>
+            <form noValidate onSubmit={handleEmailSubmit}>
 				<OutlinedInput
 					fullWidth
 					disabled={isLoading}
@@ -92,12 +125,21 @@ export const AuthRegisterForm = ({
 					size='medium'
 					type='email'
 					autoComplete='email'
-					sx={{ marginBottom: 1.5 }}
-					onChange={(e: ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
+					sx={{ marginBottom: emailError ? 0.5 : 1.5 }}
+					onChange={(e: ChangeEvent<HTMLInputElement>) => {
+						setEmail(e.target.value);
+						if (emailError) {
+							setEmailError(null);
+						}
+					}}
 					value={email}
-					required
 					placeholder='Электронная почта'
 				/>
+				{emailError && (
+					<FormHelperText error sx={{ mb: 1.5 }}>
+						{emailError}
+					</FormHelperText>
+				)}
 				<Button fullWidth variant='contained' type='submit' disabled={isLoading}>
 					Продолжить
 				</Button>
