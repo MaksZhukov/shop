@@ -22,7 +22,7 @@ export const Benefits: React.FC<BenefitsProps> = ({ view = 'grid' }) => {
 				.then((response) => response.data),
 		select: (res: ApiResponse<SparePart[]>) => res.meta?.pagination?.total ?? 0
 	});
-	const sparePartsTotal = sparePartsTotalRes ?? 0;
+	const sparePartsTotal = sparePartsTotalRes;
 
 	if (view === 'carousel') {
 		return <BenefitsCarousel benefitsData={benefitsData} sparePartsTotal={sparePartsTotal} />;
