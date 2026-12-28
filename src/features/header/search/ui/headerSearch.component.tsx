@@ -40,7 +40,14 @@ export const HeaderSearch = reatomComponent(() => {
 				minWidth: 0
 			}}
 		>
-			<Box sx={headerSearchContainerSx}>
+			<Box
+				component='form'
+				sx={headerSearchContainerSx}
+				onSubmit={(event) => {
+					event.preventDefault();
+					void headerSearchStore.submitSearch();
+				}}
+			>
 				<InputBase
 					value={searchValue}
 					onChange={(event) => headerSearchStore.changeSearchValue(event.target.value)}
@@ -50,7 +57,7 @@ export const HeaderSearch = reatomComponent(() => {
 					size='small'
 					sx={headerSearchInputSx}
 				/>
-				<IconButton aria-label='Поиск' sx={headerSearchButtonSx}>
+				<IconButton aria-label='Поиск' type='submit' sx={headerSearchButtonSx}>
 					<SearchIcon />
 				</IconButton>
 			</Box>

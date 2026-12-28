@@ -45,6 +45,17 @@ export class HeaderSearchStore {
 		}
 	}
 
+	async submitSearch() {
+		if (!this.hasQuery()) {
+			return;
+		}
+		this.isDropdownOpened.setTrue();
+		const results = await this.searchResults();
+		if (results[0]) {
+			this.selectSearchResult(results[0]);
+		}
+	}
+
 	selectSearchResult(item: SparePart) {
 		this.updateSearchHistory(
 			this.headerSearchService.addToSearchHistory(this.searchHistory(), this.searchValue())
