@@ -31,6 +31,8 @@ export interface SparePart {
 	year: number;
 	engine?: string;
 	fuel: Fuel;
+	olem?: string;
+	bodyStyle?: string;
 	engineNumber: string;
 	sold: boolean;
 	videoLink: string;

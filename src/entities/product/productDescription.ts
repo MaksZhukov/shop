@@ -17,14 +17,13 @@ export const getProductDescriptionItems = (product: Product): ProductDescription
 				link: '/spare-parts/' + product.brand?.slug + '/model-' + product.model?.slug
 			},
 			{ title: 'Год', value: product.year },
-			{ title: 'Ориг.номер', value: product.id },
-			{ title: 'Обьем двигателя', value: product.volume?.name },
+			{ title: 'Ориг.номер', value: product.olem },
+			{ title: 'Объём двигателя', value: product.volume?.name },
 			{ title: 'Тип топлива', value: product.fuel },
 			{ title: 'Примечание', value: product.description },
 			{ title: 'Маркировка двигателя', value: product.engine },
 			{ title: 'КПП', value: product.transmission },
-			{ title: 'Привод', value: product.id },
-			{ title: 'Тип кузова', value: product.id }
+			{ title: 'Тип кузова', value: product.bodyStyle }
 		];
 	}
 
