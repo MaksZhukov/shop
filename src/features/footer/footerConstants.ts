@@ -34,7 +34,7 @@ export const FOOTER_CATALOG_LINKS = [
 export const FOOTER_LEGAL_LINKS = [
 	{ href: '/privacy', label: 'Политика конфиденциальности' },
 	{ href: '/privacy', label: 'Обработка файлов cookie' },
-	{ href: '/sitemap.xml', label: 'Карта сайта' }
+	{ href: '/sitemap', label: 'Карта сайта' }
 ] as const;
 
 export const FOOTER_LEGAL_TEXT =
