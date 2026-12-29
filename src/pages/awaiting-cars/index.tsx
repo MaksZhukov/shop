@@ -38,7 +38,7 @@ const AwaitingCars: NextPage<Props> = ({ page, cars }) => {
 			>
 				{cars.data.map((car) => (
 					<Box key={car.id} sx={{ width: { xs: '100%', sm: '50%', md: '33.33%', lg: '25%' } }}>
-						<CarItem data={car} href={`/awaiting-cars/${car.slug}`} width={280} />
+						<CarItem data={car} width={280} />
 					</Box>
 				))}
 			</Box>

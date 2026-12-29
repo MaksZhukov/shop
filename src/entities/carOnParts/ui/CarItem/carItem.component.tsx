@@ -4,19 +4,17 @@ import { Typography } from 'shared/ui';
 import type { CarOnParts } from 'entities/carOnParts';
 import { WhiteBox, Carousel } from 'shared/ui';
 import { Image } from 'shared/ui';
-import NextLink from 'next/link';
 
 interface Props {
 	dataFieldsToShow?: { name: string; value: string }[];
 	activeView?: 'grid' | 'list';
 	data: Car | CarOnParts;
 	width?: number;
-	href?: string;
 }
 
-export const CarItem = ({ data, width = 342, href }: Props) => {
+export const CarItem = ({ data, width = 342 }: Props) => {
 	const title = data.brand?.name + ' ' + data.model?.name + ' ' + data.generation?.name;
-	const content = (
+	return (
 		<WhiteBox
 			sx={{
 				m: 'auto',
@@ -73,15 +71,5 @@ export const CarItem = ({ data, width = 342, href }: Props) => {
 				</Typography>
 			</Box>
         </WhiteBox>
-	);
-
-	if (!href) {
-		return content;
-	}
-
-	return (
-		<NextLink href={href} style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
-			{content}
-		</NextLink>
-	);
+    );
 };
